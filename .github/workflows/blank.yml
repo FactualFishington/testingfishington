@@ -10,7 +10,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unpack TylerMenu
-        run: unzip -oq TylerMenu.zip
+        run: |
+          python3 - << 'EOF'
+          import os, zipfile
+          with zipfile.ZipFile('TylerMenu.zip') as z:
+              for m in z.infolist():
+                  p = m.filename.replace('\\', '/')
+                  if p.endswith('/'):
+                      os.makedirs(p, exist_ok=True)
+                  else:
+                      if os.path.dirname(p): os.makedirs(os.path.dirname(p), exist_ok=True)
+                      with open(p, 'wb') as f: f.write(z.read(m.filename))
+          EOF
       - name: Install Clang + LLD
         run: |
           sudo apt-get update
